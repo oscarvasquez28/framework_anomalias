@@ -3,8 +3,6 @@
 import numpy as np
 import pandas as pd
 
-from config import SERIES_COLUMNS, WEEK_COLUMN
-
 
 class ModelEvaluator:
     """Compara Isolation Forest con una referencia robusta por historial.
@@ -21,8 +19,8 @@ class ModelEvaluator:
         required = {
             "Es_alerta",
             "Cantidad",
-            *SERIES_COLUMNS,
-            WEEK_COLUMN,
+            "Mediana_previa_4s",
+            "MAD_previa_4s",
         }
         missing = required.difference(scored_data.columns)
 
@@ -32,57 +30,20 @@ class ModelEvaluator:
             )
 
         result = scored_data.copy()
-        result = result.sort_values(
-            [*SERIES_COLUMNS, WEEK_COLUMN]
-        ).copy()
 
-        # Series alineadas al índice original para guardar los valores
-        # históricos calculados para cada fila.
-        median_values = pd.Series(
-            index=result.index,
-            dtype="float64",
-        )
-        mad_values = pd.Series(
-            index=result.index,
-            dtype="float64",
-        )
-
-        # Calcula mediana y MAD usando solo semanas anteriores de la misma
-        # combinación máquina/línea/tipo de anomalía.
-        for _, group in result.groupby(
-            SERIES_COLUMNS,
-            dropna=False,
-            sort=False,
-        ):
-            previous_count = group["Cantidad"].shift(1)
-
-            median_values.loc[group.index] = (
-                previous_count.rolling(4, min_periods=2).median()
-            )
-
-            mad_values.loc[group.index] = previous_count.rolling(
-                4,
-                min_periods=2,
-            ).apply(
-                lambda values: float(
-                    np.median(np.abs(values - np.median(values)))
-                ),
-                raw=True,
-            )
-
-        result["Mediana_previa_4s"] = median_values
-        result["MAD_previa_4s"] = mad_values
-
+        # La mediana y el MAD ya vienen calculados sobre el historial
+        # completo de cada serie (ver detector.py); aquí solo se aplica
+        # la regla de decisión.
         # El factor 1.4826 pone el MAD en una escala comparable con la
         # desviación estándar si los datos fueran aproximadamente normales.
         # El mínimo de 1 evita marcar cambios diminutos cuando MAD vale cero.
         threshold = np.maximum(
-            3 * 1.4826 * mad_values.fillna(0),
+            3 * 1.4826 * result["MAD_previa_4s"].fillna(0),
             1,
         )
 
         result["Es_alerta_referencia"] = (
-            (result["Cantidad"] - median_values).abs() > threshold
+            (result["Cantidad"] - result["Mediana_previa_4s"]).abs() > threshold
         ).fillna(False)
 
         model_flags = result["Es_alerta"].astype(bool)

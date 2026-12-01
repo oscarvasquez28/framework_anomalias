@@ -2,7 +2,7 @@
 
 - Semanas evaluadas: 31
 - Alertas de Isolation Forest: 2
-- Alertas de referencia: 0
+- Alertas de referencia: 4
 - Alertas en común: 0
 
 ## Interpretación y uso

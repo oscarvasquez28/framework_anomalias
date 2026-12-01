@@ -103,12 +103,15 @@ class ExploratoryVisualizer:
 
     def plot_anomaly_alerts(
         self,
+        weekly_counts: pd.DataFrame,
         scored_data: pd.DataFrame,
         output_path: Path,
     ) -> None:
-        # Misma agregación que plot_weekly_frequency: un total por semana.
+        # La línea base usa todos los reportes (weekly_counts), igual que
+        # plot_weekly_frequency; scored_data solo aporta las marcas de
+        # alerta, porque sus totales excluyen series sin historial.
         weekly_totals = (
-            scored_data
+            weekly_counts
             .groupby("Semana")["Cantidad"]
             .sum()
             .sort_index()

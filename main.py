@@ -57,6 +57,7 @@ def main() -> None:
 
     # Guarda la gráfica de alertas y los archivos del reporte.
     visualizer.plot_anomaly_alerts(
+        weekly_counts,
         scored_data,
         OUTPUT_DIR / "alertas_semanales.png",
     )

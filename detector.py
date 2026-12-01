@@ -129,6 +129,24 @@ class AnomalyDetector:
             group["Log_conteo"] = np.log1p(
                 group[COUNT_COLUMN].clip(lower=0)
             )
+
+            # Mediana y MAD del historial para la regla de referencia
+            # de evaluation.py. Se calculan aquí, sobre el panel completo,
+            # porque después del filtro de historial las primeras semanas
+            # evaluadas ya no tendrían contexto suficiente.
+            group["Mediana_previa_4s"] = (
+                previous_count.rolling(4, min_periods=2).median()
+            )
+            group["MAD_previa_4s"] = previous_count.rolling(
+                4,
+                min_periods=2,
+            ).apply(
+                lambda values: float(
+                    np.median(np.abs(values - np.median(values)))
+                ),
+                raw=True,
+            )
+
             group["Semanas_con_historial"] = previous_count.notna().cumsum()
 
             feature_groups.append(group)

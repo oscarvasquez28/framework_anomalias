@@ -17,7 +17,7 @@
   "comparacion": {
     "observaciones": 31,
     "alertas_isolation_forest": 2,
-    "alertas_referencia": 0,
+    "alertas_referencia": 4,
     "alertas_en_comun": 0,
     "jaccard_alertas": 0.0,
     "nota": "Comparación descriptiva sin etiquetas confirmadas. El acuerdo entre métodos no demuestra que las alertas sean anomalías reales."

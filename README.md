@@ -11,11 +11,11 @@ Las alertas son observaciones inusuales para priorizar una revisión:
 
 ## Requisitos
 
-- Python 3.10 o superior
+- Python 3.9 o superior
 - Dependencias:
 
 ```bash
-pip install pandas numpy matplotlib seaborn scikit-learn
+python3 -m pip install pandas numpy matplotlib seaborn scikit-learn
 ```
 
 ## Uso
