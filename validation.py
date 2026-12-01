@@ -2,6 +2,8 @@
 
 import pandas as pd
 
+from config import REQUIRED_COLUMNS
+
 
 class DataValidator:
     """Convierte la fecha a datetime y genera un reporte de calidad
@@ -20,13 +22,22 @@ class DataValidator:
             errors="coerce",
         )
 
+        # Los valores faltantes se reportan solo en las columnas que el
+        # pipeline usa; el resto se descarta en la anonimización y su
+        # calidad no afecta el análisis.
+        quality_columns = [
+            column for column in REQUIRED_COLUMNS
+            if column in validated_data.columns
+        ]
         missing_values = {
             column: int(count)
-            for column, count in validated_data.isna().sum().items()
+            for column, count in validated_data[quality_columns].isna().sum().items()
         }
 
         # Reporte de calidad: los duplicados solo se reportan,
-        # no se eliminan (pueden ser re-reportes legítimos).
+        # no se eliminan (pueden ser re-reportes legítimos). Al correr
+        # sobre los datos crudos, un duplicado es un registro idéntico
+        # en todas sus columnas, no solo en las del análisis.
         report = {
             "total_registros": len(validated_data),
             "fechas_invalidas": int(

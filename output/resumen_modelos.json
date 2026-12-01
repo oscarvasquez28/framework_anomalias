@@ -20,6 +20,9 @@
     "alertas_referencia": 4,
     "alertas_en_comun": 0,
     "jaccard_alertas": 0.0,
+    "alertas_solo_cambio": 2,
+    "alertas_en_comun_solo_cambio": 1,
+    "jaccard_solo_cambio": 0.333,
     "nota": "Comparación descriptiva sin etiquetas confirmadas. El acuerdo entre métodos no demuestra que las alertas sean anomalías reales."
   }
 }

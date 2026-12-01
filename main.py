@@ -1,6 +1,6 @@
 """Punto de entrada del framework de análisis de anomalías.
 
-Pipeline: carga -> anonimización -> validación -> preprocesamiento ->
+Pipeline: carga -> validación -> anonimización -> preprocesamiento ->
 exploración -> detección -> comparación -> interpretación -> reporte.
 """
 
@@ -19,19 +19,22 @@ from reporting import ReportGenerator
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Carga, anonimización y revisión de calidad.
+    # Carga y revisión de calidad. La validación corre sobre los datos
+    # crudos para que los duplicados sean registros realmente idénticos;
+    # después de la anonimización columnas distintas colapsarían y el
+    # conteo saldría inflado.
     loader = DataLoader()
     raw_data = loader.load_folder(DATA_DIR)
 
-    anonymizer = DataAnonymizer()
-    reduced_data = anonymizer.anonymize(raw_data)
-
     validator = DataValidator()
-    validated_data, validation_report = validator.validate(reduced_data)
+    validated_data, validation_report = validator.validate(raw_data)
+
+    anonymizer = DataAnonymizer()
+    reduced_data = anonymizer.anonymize(validated_data)
 
     # Agrega los reportes por semana, máquina, línea y tipo de anomalía.
     preprocessor = AnomalyPreprocessor()
-    weekly_counts = preprocessor.preprocess(validated_data)
+    weekly_counts = preprocessor.preprocess(reduced_data)
 
     # Genera las gráficas exploratorias.
     visualizer = ExploratoryVisualizer()

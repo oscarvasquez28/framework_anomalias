@@ -2,6 +2,9 @@
 
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import IsolationForest
+
+from config import CONTAMINATION, RANDOM_STATE
 
 
 class ModelEvaluator:
@@ -46,11 +49,32 @@ class ModelEvaluator:
             (result["Cantidad"] - result["Mediana_previa_4s"]).abs() > threshold
         ).fillna(False)
 
+        # Análisis de sensibilidad: un segundo Isolation Forest usa solo
+        # variables de cambio respecto al propio historial, sin nivel
+        # absoluto. Si las alertas del modelo principal no dependieran
+        # del volumen de cada máquina, ambas configuraciones deberían
+        # señalar observaciones parecidas.
+        change_model = IsolationForest(
+            contamination=CONTAMINATION,
+            random_state=RANDOM_STATE,
+            n_estimators=200,
+        )
+        change_features = result[
+            ["Cambio_vs_promedio", "Variacion_relativa"]
+        ].fillna(0)
+        change_model.fit(change_features)
+        result["Es_alerta_solo_cambio"] = (
+            change_model.predict(change_features) == -1
+        )
+
         model_flags = result["Es_alerta"].astype(bool)
         reference_flags = result["Es_alerta_referencia"].astype(bool)
+        change_flags = result["Es_alerta_solo_cambio"].astype(bool)
 
         intersection = int((model_flags & reference_flags).sum())
         union = int((model_flags | reference_flags).sum())
+        change_intersection = int((model_flags & change_flags).sum())
+        change_union = int((model_flags | change_flags).sum())
 
         summary = {
             "observaciones": int(len(result)),
@@ -60,6 +84,13 @@ class ModelEvaluator:
             "jaccard_alertas": (
                 round(intersection / union, 3)
                 if union
+                else 1.0
+            ),
+            "alertas_solo_cambio": int(change_flags.sum()),
+            "alertas_en_comun_solo_cambio": change_intersection,
+            "jaccard_solo_cambio": (
+                round(change_intersection / change_union, 3)
+                if change_union
                 else 1.0
             ),
             "nota": (

@@ -44,22 +44,25 @@ codificaciones UTF-8 y Windows (cp1252).
 | `preprocessing.py` | Agregación en conteos semanales por máquina, línea y tipo de anomalía |
 | `visualization.py` | Gráficas exploratorias y de alertas en PNG |
 | `detector.py` | Detección de semanas inusuales con Isolation Forest |
-| `evaluation.py` | Comparación descriptiva contra una regla de referencia (mediana + MAD) |
+| `evaluation.py` | Comparación descriptiva contra una regla de referencia (mediana + MAD) y análisis de sensibilidad de la configuración |
 | `interpretation.py` | Explicaciones legibles para priorizar la revisión de alertas |
 | `reporting.py` | Exportación de resultados y resumen ejecutivo |
 
 ## Pipeline
 
 ```
-carga → anonimización → validación → preprocesamiento →
+carga → validación → anonimización → preprocesamiento →
 exploración → detección → comparación → interpretación → reporte
 ```
 
 1. **Carga**: lee todos los CSV de `data/input/` en un solo DataFrame.
-2. **Anonimización**: conserva únicamente las columnas definidas en
+2. **Validación**: reporta fechas inválidas, filas duplicadas y valores
+   faltantes. Corre sobre los datos crudos: un duplicado es un registro
+   idéntico en todas sus columnas. Los duplicados solo se reportan, no
+   se eliminan, porque un re-reporte puede ser legítimo; los valores
+   extremos tampoco se tratan aquí porque son el objeto de la detección.
+3. **Anonimización**: conserva únicamente las columnas definidas en
    `config.REQUIRED_COLUMNS` y descarta datos personales.
-3. **Validación**: reporta fechas inválidas, filas duplicadas y valores
-   faltantes.
 4. **Preprocesamiento**: agrega los reportes por semana (lunes ISO),
    máquina, línea y tipo de anomalía.
 5. **Exploración**: genera gráficas de frecuencia semanal y mapa de calor
@@ -69,8 +72,10 @@ exploración → detección → comparación → interpretación → reporte
    semanas anteriores, variación relativa). Las semanas sin historial
    suficiente se excluyen.
 7. **Comparación**: se contrasta con una regla robusta de referencia
-   (desviación respecto a la mediana en unidades de MAD). Como no hay
-   etiquetas confirmadas, el acuerdo entre métodos es descriptivo;
+   (desviación respecto a la mediana en unidades de MAD) y con un segundo
+   Isolation Forest que usa solo variables de cambio respecto al historial,
+   como análisis de sensibilidad frente al volumen de cada máquina. Como no
+   hay etiquetas confirmadas, el acuerdo entre métodos es descriptivo;
    no equivale a precisión ni recall.
 8. **Interpretación**: cada alerta incluye una explicación legible con la
    diferencia respecto al promedio de las semanas previas.

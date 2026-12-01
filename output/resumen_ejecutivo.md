@@ -4,6 +4,7 @@
 - Alertas de Isolation Forest: 2
 - Alertas de referencia: 4
 - Alertas en común: 0
+- Alertas con solo variables de cambio: 2 (en común con el modelo principal: 1)
 
 ## Interpretación y uso
 Las alertas son observaciones inusuales para priorizar una revisión. No confirman una falla física ni su causa. La comparación es descriptiva porque no hay etiquetas históricas confirmadas.

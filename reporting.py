@@ -56,6 +56,10 @@ class ReportGenerator:
             f"{evaluation_summary['alertas_referencia']}",
             f"- Alertas en común: "
             f"{evaluation_summary['alertas_en_comun']}",
+            f"- Alertas con solo variables de cambio: "
+            f"{evaluation_summary['alertas_solo_cambio']} "
+            f"(en común con el modelo principal: "
+            f"{evaluation_summary['alertas_en_comun_solo_cambio']})",
             "",
             "## Interpretación y uso",
             (
