@@ -1,0 +1,11 @@
+# Datos de entrada (contienen información personal)
+data/
+
+# Archivos generados por Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Sistema operativo
+.DS_Store
