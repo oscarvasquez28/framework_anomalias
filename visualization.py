@@ -100,3 +100,62 @@ class ExploratoryVisualizer:
         figure.tight_layout()
         figure.savefig(output_path, dpi=150)
         plt.close(figure)
+
+    def plot_anomaly_alerts(
+        self,
+        scored_data: pd.DataFrame,
+        output_path: Path,
+    ) -> None:
+        # Misma agregación que plot_weekly_frequency: un total por semana.
+        weekly_totals = (
+            scored_data
+            .groupby("Semana")["Cantidad"]
+            .sum()
+            .sort_index()
+        )
+
+        # Una semana se marca si alguna combinación máquina/línea/tipo
+        # fue señalada por el modelo o por la regla de referencia.
+        alert_weeks = (
+            scored_data
+            .groupby("Semana")[["Es_alerta", "Es_alerta_referencia"]]
+            .any()
+        )
+        model_weeks = alert_weeks[alert_weeks["Es_alerta"]].index
+        reference_weeks = alert_weeks[alert_weeks["Es_alerta_referencia"]].index
+
+        figure, axis = plt.subplots(figsize=(12, 5))
+        axis.plot(weekly_totals.index, weekly_totals.values)
+
+        # La regla de referencia se dibuja como círculo vacío para que
+        # se distinga del punto sólido del modelo cuando coinciden.
+        axis.scatter(
+            model_weeks,
+            weekly_totals.reindex(model_weeks),
+            color="red",
+            zorder=3,
+            label="Alerta Isolation Forest",
+        )
+        axis.scatter(
+            reference_weeks,
+            weekly_totals.reindex(reference_weeks),
+            facecolors="none",
+            edgecolors="blue",
+            zorder=3,
+            label="Alerta regla de referencia",
+        )
+
+        axis.xaxis.set_major_formatter(
+            mdates.DateFormatter("%d/%m/%Y")
+        )
+        figure.autofmt_xdate()
+
+        axis.set_title("Semanas señaladas para revisión")
+        axis.set_xlabel("Semana")
+        axis.set_ylabel("Cantidad de reportes")
+        axis.legend()
+        axis.grid(True, alpha=0.3)
+
+        figure.tight_layout()
+        figure.savefig(output_path, dpi=150)
+        plt.close(figure)
