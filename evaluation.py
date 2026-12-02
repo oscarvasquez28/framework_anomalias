@@ -84,14 +84,14 @@ class ModelEvaluator:
             "jaccard_alertas": (
                 round(intersection / union, 3)
                 if union
-                else 1.0
+                else None
             ),
             "alertas_solo_cambio": int(change_flags.sum()),
             "alertas_en_comun_solo_cambio": change_intersection,
             "jaccard_solo_cambio": (
                 round(change_intersection / change_union, 3)
                 if change_union
-                else 1.0
+                else None
             ),
             "nota": (
                 "Comparación descriptiva sin etiquetas confirmadas. "

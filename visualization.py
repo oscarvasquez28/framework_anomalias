@@ -11,6 +11,19 @@ import seaborn as sns
 class ExploratoryVisualizer:
     """Genera las gráficas de salida en formato PNG."""
 
+    @staticmethod
+    def _fill_empty_weeks(weekly_totals: pd.Series) -> pd.Series:
+        # Completa con cero las semanas sin ningún reporte dentro del
+        # rango. Sin esto no existen en el eje: la línea conectaría los
+        # huecos como si nada pasara y, en la gráfica de alertas, los
+        # puntos de esas semanas no se dibujarían.
+        full_range = pd.date_range(
+            weekly_totals.index.min(),
+            weekly_totals.index.max(),
+            freq="W-MON",
+        )
+        return weekly_totals.reindex(full_range, fill_value=0)
+
     def plot_weekly_frequency(
         self,
         weekly_counts: pd.DataFrame,
@@ -25,6 +38,7 @@ class ExploratoryVisualizer:
             .sum()
             .sort_index()
         )
+        weekly_totals = self._fill_empty_weeks(weekly_totals)
 
         figure, axis = plt.subplots(figsize=(12, 5))
         axis.plot(weekly_totals.index, weekly_totals.values)
@@ -112,6 +126,7 @@ class ExploratoryVisualizer:
             .sum()
             .sort_index()
         )
+        weekly_totals = self._fill_empty_weeks(weekly_totals)
 
         # Una semana se marca si alguna combinación máquina/línea/tipo
         # fue señalada por el modelo o por la regla de referencia.
