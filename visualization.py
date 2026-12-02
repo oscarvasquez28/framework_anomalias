@@ -103,7 +103,7 @@ class ExploratoryVisualizer:
         figure, axis = plt.subplots(figsize=(16, 6))
         sns.heatmap(heatmap_data, cmap="YlOrRd", ax=axis)
 
-        axis.set_title("Reportes por equipo y mes")
+        axis.set_title("Reportes por línea y mes")
         axis.set_xlabel("Mes")
         axis.set_ylabel("Línea")
 
@@ -128,47 +128,55 @@ class ExploratoryVisualizer:
         )
         weekly_totals = self._fill_empty_weeks(weekly_totals)
 
-        # Una semana se marca si alguna combinación máquina/línea/tipo
-        # fue señalada por el modelo o por la regla de referencia.
-        alert_weeks = (
+        # Número de series señaladas por semana para cada método. Un
+        # punto binario por semana se saturaría con años de datos (casi
+        # toda semana tiene alguna serie alertada); el conteo distingue
+        # semanas con muchas series inusuales de las que tienen una sola.
+        alerts_per_week = (
             scored_data
             .groupby("Semana")[["Es_alerta", "Es_alerta_referencia"]]
-            .any()
+            .sum()
+            .reindex(weekly_totals.index, fill_value=0)
         )
-        model_weeks = alert_weeks[alert_weeks["Es_alerta"]].index
-        reference_weeks = alert_weeks[alert_weeks["Es_alerta_referencia"]].index
 
-        figure, axis = plt.subplots(figsize=(12, 5))
-        axis.plot(weekly_totals.index, weekly_totals.values)
+        figure, (ax_reports, ax_alerts) = plt.subplots(
+            2,
+            1,
+            figsize=(12, 8),
+            sharex=True,
+            gridspec_kw={"height_ratios": [2, 1]},
+        )
 
-        # La regla de referencia se dibuja como círculo vacío para que
-        # se distinga del punto sólido del modelo cuando coinciden.
-        axis.scatter(
-            model_weeks,
-            weekly_totals.reindex(model_weeks),
+        # Panel superior: contexto de volumen total de reportes.
+        ax_reports.plot(weekly_totals.index, weekly_totals.values)
+        ax_reports.set_title("Reportes por semana y series señaladas")
+        ax_reports.set_ylabel("Cantidad de reportes")
+        ax_reports.grid(True, alpha=0.3)
+
+        # Panel inferior: cuántas series fueron señaladas cada semana.
+        ax_alerts.plot(
+            alerts_per_week.index,
+            alerts_per_week["Es_alerta"],
             color="red",
-            zorder=3,
             label="Alerta Isolation Forest",
         )
-        axis.scatter(
-            reference_weeks,
-            weekly_totals.reindex(reference_weeks),
-            facecolors="none",
-            edgecolors="blue",
-            zorder=3,
+        ax_alerts.plot(
+            alerts_per_week.index,
+            alerts_per_week["Es_alerta_referencia"],
+            color="blue",
+            alpha=0.7,
             label="Alerta regla de referencia",
         )
 
-        axis.xaxis.set_major_formatter(
+        ax_alerts.xaxis.set_major_formatter(
             mdates.DateFormatter("%d/%m/%Y")
         )
         figure.autofmt_xdate()
 
-        axis.set_title("Semanas señaladas para revisión")
-        axis.set_xlabel("Semana")
-        axis.set_ylabel("Cantidad de reportes")
-        axis.legend()
-        axis.grid(True, alpha=0.3)
+        ax_alerts.set_xlabel("Semana")
+        ax_alerts.set_ylabel("Series señaladas")
+        ax_alerts.legend()
+        ax_alerts.grid(True, alpha=0.3)
 
         figure.tight_layout()
         figure.savefig(output_path, dpi=150)
