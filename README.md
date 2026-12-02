@@ -38,10 +38,10 @@ codificaciones UTF-8 y Windows (cp1252).
 |---|---|
 | `main.py` | Punto de entrada; orquesta el pipeline completo |
 | `config.py` | Configuración central: rutas, columnas y parámetros del modelo |
-| `data_loader.py` | Carga y concatenación de los CSV de entrada |
+| `data_loader.py` | Carga y concatenación de los CSV; repara filas con comas sin comillas en campos de texto |
 | `anonymization.py` | Descarta columnas con datos personales (Empleado, Folio, QR, etc.) |
 | `validation.py` | Revisión de calidad: fechas, duplicados y valores faltantes |
-| `preprocessing.py` | Agregación en conteos semanales por máquina, línea y tipo de anomalía |
+| `preprocessing.py` | Agregación en conteos semanales por línea y tipo de anomalía |
 | `visualization.py` | Gráficas exploratorias y de alertas en PNG |
 | `detector.py` | Detección de semanas inusuales con Isolation Forest |
 | `evaluation.py` | Comparación descriptiva contra una regla de referencia (mediana + MAD) y análisis de sensibilidad de la configuración |
@@ -64,7 +64,8 @@ exploración → detección → comparación → interpretación → reporte
 3. **Anonimización**: conserva únicamente las columnas definidas en
    `config.REQUIRED_COLUMNS` y descarta datos personales.
 4. **Preprocesamiento**: agrega los reportes por semana (lunes ISO),
-   máquina, línea y tipo de anomalía.
+   línea y tipo de anomalía. La unidad de análisis es la línea porque la
+   columna máquina solo se capturó a partir de 2026.
 5. **Exploración**: genera gráficas de frecuencia semanal y mapa de calor
    por equipo y mes.
 6. **Detección**: Isolation Forest puntúa cada semana usando variables de
@@ -74,7 +75,7 @@ exploración → detección → comparación → interpretación → reporte
 7. **Comparación**: se contrasta con una regla robusta de referencia
    (desviación respecto a la mediana en unidades de MAD) y con un segundo
    Isolation Forest que usa solo variables de cambio respecto al historial,
-   como análisis de sensibilidad frente al volumen de cada máquina. Como no
+   como análisis de sensibilidad frente al volumen de cada línea. Como no
    hay etiquetas confirmadas, el acuerdo entre métodos es descriptivo;
    no equivale a precisión ni recall.
 8. **Interpretación**: cada alerta incluye una explicación legible con la
