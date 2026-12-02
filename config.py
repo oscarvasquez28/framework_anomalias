@@ -25,12 +25,14 @@ REQUIRED_COLUMNS = [
 WEEK_COLUMN = "Semana"
 COUNT_COLUMN = "Cantidad"
 
-CONTAMINATION = 0.05
+CONTAMINATION = 0.005
 RANDOM_STATE = 42
 MIN_HISTORY_WEEKS = 4
 
+# Unidad de análisis: línea + tipo de anomalía. La máquina se excluye
+# porque solo se capturó a partir de 2026; la línea existe en todos
+# los años y da una serie comparable en el tiempo.
 SERIES_COLUMNS = [
-    MACHINE_COLUMN,
     LINE_COLUMN,
     ANOMALY_TYPE_COLUMN,
 ]
