@@ -51,12 +51,8 @@ class ExploratoryVisualizer:
     ) -> None:
         monthly_data = weekly_counts.copy()
 
-        # Identifica cada equipo como "Línea / Máquina" para el eje Y.
-        monthly_data["Equipo"] = (
-            monthly_data["Linea"].astype(str)
-            + " / "
-            + monthly_data["Maquina"].astype(str)
-        )
+        # Identifica cada equipo por su línea para el eje Y.
+        monthly_data["Equipo"] = monthly_data["Linea"].astype(str)
 
         monthly_counts = (
             monthly_data
@@ -95,7 +91,7 @@ class ExploratoryVisualizer:
 
         axis.set_title("Reportes por equipo y mes")
         axis.set_xlabel("Mes")
-        axis.set_ylabel("Línea / máquina")
+        axis.set_ylabel("Línea")
 
         figure.tight_layout()
         figure.savefig(output_path, dpi=150)
