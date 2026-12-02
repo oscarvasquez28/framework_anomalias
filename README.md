@@ -67,7 +67,7 @@ exploración → detección → comparación → interpretación → reporte
    línea y tipo de anomalía. La unidad de análisis es la línea porque la
    columna máquina solo se capturó a partir de 2026.
 5. **Exploración**: genera gráficas de frecuencia semanal y mapa de calor
-   por equipo y mes.
+   por línea y mes.
 6. **Detección**: Isolation Forest puntúa cada semana usando variables de
    su contexto histórico (conteo previo, promedio y desviación de las 4
    semanas anteriores, variación relativa). Las semanas sin historial
@@ -87,7 +87,7 @@ exploración → detección → comparación → interpretación → reporte
 | Archivo | Contenido |
 |---|---|
 | `frecuencia_semanal.png` | Total de reportes por semana |
-| `mapa_calor_equipo_mes.png` | Reportes por equipo y mes (top 10 equipos) |
+| `mapa_calor_equipo_mes.png` | Reportes por línea y mes (top 10 líneas) |
 | `alertas_semanales.png` | Semanas señaladas por el modelo y la regla de referencia |
 | `semanas_puntuadas.csv` | Puntuaciones y variables históricas de todas las semanas evaluadas |
 | `alertas_para_revision.csv` | Alertas con explicación legible |
@@ -100,7 +100,7 @@ Los parámetros se ajustan en `config.py`:
 
 | Parámetro | Descripción | Valor por defecto |
 |---|---|---|
-| `CONTAMINATION` | Proporción esperada de semanas inusuales para Isolation Forest | `0.05` |
+| `CONTAMINATION` | Proporción esperada de semanas inusuales para Isolation Forest | `0.005` |
 | `MIN_HISTORY_WEEKS` | Semanas mínimas de historial para evaluar una serie | `4` |
 | `RANDOM_STATE` | Semilla para reproducibilidad | `42` |
 
@@ -108,5 +108,7 @@ Los parámetros se ajustan en `config.py`:
 
 - Los archivos de entrada no se incluyen en el repositorio porque
   contienen datos personales; la carpeta `data/` está en `.gitignore`.
+- Las salidas en `output/` tampoco se versionan: son artefactos que se
+  regeneran en cada corrida.
 - Los resultados dependen fuertemente de `CONTAMINATION`: valores más
   altos producen más alertas.
