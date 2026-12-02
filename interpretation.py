@@ -6,7 +6,6 @@ from config import (
     ANOMALY_TYPE_COLUMN,
     COUNT_COLUMN,
     LINE_COLUMN,
-    MACHINE_COLUMN,
 )
 
 
@@ -40,7 +39,7 @@ class AnomalyInterpreter:
                 agreement = "La regla de referencia no la señala."
 
             return (
-                f"{row[MACHINE_COLUMN]} (línea {row[LINE_COLUMN]}), "
+                f"Línea {row[LINE_COLUMN]}, "
                 f"{row[ANOMALY_TYPE_COLUMN]}: {count:g} reportes, "
                 f"{abs(difference):g} {direction} del promedio de las "
                 f"cuatro semanas previas ({mean:.2f}). "
