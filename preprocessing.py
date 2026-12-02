@@ -2,13 +2,16 @@
 
 import pandas as pd
 
+from config import DATE_COLUMN as CONFIG_DATE_COLUMN
+from config import SERIES_COLUMNS
+
 
 class AnomalyPreprocessor:
     """Limpia los datos validados y los agrega en conteos semanales
-    por máquina, línea y tipo de anomalía."""
+    por las columnas de serie definidas en config.SERIES_COLUMNS."""
 
-    DATE_COLUMN = "Fecha Inicio"
-    GROUP_COLUMNS = ["Maquina", "Linea", "Tipo de anomalía"]
+    DATE_COLUMN = CONFIG_DATE_COLUMN
+    GROUP_COLUMNS = SERIES_COLUMNS
 
     def preprocess(self, data: pd.DataFrame) -> pd.DataFrame:
         prepared_data = data.copy()
