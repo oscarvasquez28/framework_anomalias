@@ -1,6 +1,9 @@
 # Datos de entrada (contienen información personal)
 data/
 
+# Resultados generados por el pipeline (se regeneran con cada corrida)
+output/
+
 # Archivos generados por Python
 __pycache__/
 *.py[cod]
