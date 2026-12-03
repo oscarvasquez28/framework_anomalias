@@ -9,6 +9,9 @@ de referencia basada en el historial.
 Las alertas son observaciones inusuales para priorizar una revisión:
 **no confirman una falla física ni su causa**.
 
+Para una explicación detallada del funcionamiento interno de cada etapa,
+ver [FUNCIONAMIENTO.md](FUNCIONAMIENTO.md).
+
 ## Requisitos
 
 - Python 3.9 o superior
