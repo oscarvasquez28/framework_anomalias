@@ -29,7 +29,7 @@ class ExploratoryVisualizer:
         weekly_counts: pd.DataFrame,
         output_path: Path,
     ) -> None:
-        # Suma todos los equipos/tipos para obtener el total por semana;
+        # Suma todas las líneas/tipos para obtener el total por semana;
         # las filas de semanas frontera (divididas por "Mes") vuelven
         # a unirse al agrupar solo por "Semana".
         weekly_totals = (
@@ -58,40 +58,37 @@ class ExploratoryVisualizer:
         figure.savefig(output_path, dpi=150)
         plt.close(figure)
 
-    def plot_machine_month_heatmap(
+    def plot_line_month_heatmap(
         self,
         weekly_counts: pd.DataFrame,
         output_path: Path,
     ) -> None:
-        monthly_data = weekly_counts.copy()
-
-        # Identifica cada equipo por su línea para el eje Y.
-        monthly_data["Equipo"] = monthly_data["Linea"].astype(str)
-
+        # Agrega por línea: la columna máquina no forma parte de la
+        # unidad de análisis porque solo se captura desde 2026.
         monthly_counts = (
-            monthly_data
-            .groupby(["Equipo", "Mes"])["Cantidad"]
+            weekly_counts
+            .groupby(["Linea", "Mes"])["Cantidad"]
             .sum()
             .reset_index()
         )
 
-        # Solo los 10 equipos con más reportes para que sea legible.
-        top_equipment = (
+        # Solo las 10 líneas con más reportes para que sea legible.
+        top_lines = (
             monthly_counts
-            .groupby("Equipo")["Cantidad"]
+            .groupby("Linea")["Cantidad"]
             .sum()
             .nlargest(10)
             .index
         )
 
         monthly_counts = monthly_counts[
-            monthly_counts["Equipo"].isin(top_equipment)
+            monthly_counts["Linea"].isin(top_lines)
         ]
 
-        # Pivot: filas = equipo, columnas = mes, celdas = reportes.
-        # fillna(0) cubre combinaciones equipo/mes sin reportes.
+        # Pivot: filas = línea, columnas = mes, celdas = reportes.
+        # fillna(0) cubre combinaciones línea/mes sin reportes.
         heatmap_data = monthly_counts.pivot(
-            index="Equipo",
+            index="Linea",
             columns="Mes",
             values="Cantidad",
         ).fillna(0)

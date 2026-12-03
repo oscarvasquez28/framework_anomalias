@@ -67,8 +67,9 @@ exploración → detección → comparación → interpretación → reporte
    anomalía (espacios y mayúsculas) para no fragmentar series —por
    ejemplo, "Condicion basica" y "CONDICION BASICA" son la misma
    categoría— y agrega los reportes por semana (lunes ISO), línea y tipo
-   de anomalía. La unidad de análisis es la línea porque la columna
-   máquina solo se capturó a partir de 2026.
+   de anomalía. La unidad de análisis es la combinación de línea y tipo
+   de anomalía: la columna máquina no se incluye porque solo se capturó
+   a partir de 2026.
 5. **Exploración**: genera gráficas de frecuencia semanal y mapa de calor
    por línea y mes.
 6. **Detección**: Isolation Forest puntúa cada semana usando variables de
@@ -90,7 +91,7 @@ exploración → detección → comparación → interpretación → reporte
 | Archivo | Contenido |
 |---|---|
 | `frecuencia_semanal.png` | Total de reportes por semana |
-| `mapa_calor_equipo_mes.png` | Reportes por línea y mes (top 10 líneas) |
+| `mapa_calor_linea_mes.png` | Reportes por línea y mes (top 10 líneas) |
 | `alertas_semanales.png` | Semanas señaladas por el modelo y la regla de referencia |
 | `semanas_puntuadas.csv` | Puntuaciones y variables históricas de todas las semanas evaluadas |
 | `alertas_para_revision.csv` | Alertas con explicación legible |

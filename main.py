@@ -42,9 +42,9 @@ def main() -> None:
         weekly_counts,
         OUTPUT_DIR / "frecuencia_semanal.png",
     )
-    visualizer.plot_machine_month_heatmap(
+    visualizer.plot_line_month_heatmap(
         weekly_counts,
-        OUTPUT_DIR / "mapa_calor_equipo_mes.png",
+        OUTPUT_DIR / "mapa_calor_linea_mes.png",
     )
 
     # Detecta semanas inusuales y las compara con la regla de referencia.
