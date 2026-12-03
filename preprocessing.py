@@ -21,6 +21,22 @@ class AnomalyPreprocessor:
             subset=[self.DATE_COLUMN]
         )
 
+        # Normaliza variantes de escritura en las categorías: sin esto,
+        # "Condicion basica" y "CONDICION BASICA" formarían series
+        # separadas con historiales más débiles. Las cadenas que quedan
+        # vacías tras la limpieza se tratan como dato faltante.
+        for column in self.GROUP_COLUMNS:
+            prepared_data[column] = (
+                prepared_data[column]
+                .astype("string")
+                .str.strip()
+                .str.replace(r"\s+", " ", regex=True)
+                .str.upper()
+            )
+            prepared_data[column] = prepared_data[column].mask(
+                prepared_data[column] == ""
+            )
+
         prepared_data[self.GROUP_COLUMNS] = prepared_data[
             self.GROUP_COLUMNS
         ].fillna("Sin dato")

@@ -63,9 +63,12 @@ exploración → detección → comparación → interpretación → reporte
    extremos tampoco se tratan aquí porque son el objeto de la detección.
 3. **Anonimización**: conserva únicamente las columnas definidas en
    `config.REQUIRED_COLUMNS` y descarta datos personales.
-4. **Preprocesamiento**: agrega los reportes por semana (lunes ISO),
-   línea y tipo de anomalía. La unidad de análisis es la línea porque la
-   columna máquina solo se capturó a partir de 2026.
+4. **Preprocesamiento**: normaliza las categorías de línea y tipo de
+   anomalía (espacios y mayúsculas) para no fragmentar series —por
+   ejemplo, "Condicion basica" y "CONDICION BASICA" son la misma
+   categoría— y agrega los reportes por semana (lunes ISO), línea y tipo
+   de anomalía. La unidad de análisis es la línea porque la columna
+   máquina solo se capturó a partir de 2026.
 5. **Exploración**: genera gráficas de frecuencia semanal y mapa de calor
    por línea y mes.
 6. **Detección**: Isolation Forest puntúa cada semana usando variables de
