@@ -32,7 +32,7 @@ def main() -> None:
     anonymizer = DataAnonymizer()
     reduced_data = anonymizer.anonymize(validated_data)
 
-    # Agrega los reportes por semana, máquina, línea y tipo de anomalía.
+    # Agrega los reportes por semana, línea y tipo de anomalía.
     preprocessor = AnomalyPreprocessor()
     weekly_counts = preprocessor.preprocess(reduced_data)
 

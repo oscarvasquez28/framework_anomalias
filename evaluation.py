@@ -52,7 +52,7 @@ class ModelEvaluator:
         # Análisis de sensibilidad: un segundo Isolation Forest usa solo
         # variables de cambio respecto al propio historial, sin nivel
         # absoluto. Si las alertas del modelo principal no dependieran
-        # del volumen de cada máquina, ambas configuraciones deberían
+        # del volumen de cada serie, ambas configuraciones deberían
         # señalar observaciones parecidas.
         change_model = IsolationForest(
             contamination=CONTAMINATION,

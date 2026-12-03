@@ -73,7 +73,7 @@ class AnomalyDetector:
         )
 
         # Completa con cero las semanas sin reportes entre el primer
-        # registro y el último de cada máquina, línea y tipo.
+        # registro y el último de cada serie (línea y tipo).
         weekly_panels = []
 
         for _, group in data.groupby(

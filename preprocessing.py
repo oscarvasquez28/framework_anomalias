@@ -1,4 +1,4 @@
-"""Preparación y agregación de los datos para visualización."""
+"""Preparación y agregación de los datos en series semanales."""
 
 import pandas as pd
 
@@ -57,7 +57,7 @@ class AnomalyPreprocessor:
         )
 
         # Cuenta reportes por semana, mes y cada combinación
-        # máquina/línea/tipo. Incluir "Mes" además de "Semana" divide
+        # línea/tipo. Incluir "Mes" además de "Semana" divide
         # las semanas frontera en dos filas, una por mes.
         weekly_counts = (
             prepared_data
